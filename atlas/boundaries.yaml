@@ -1,0 +1,10 @@
+summary: ""
+boundaries:
+  - name: root
+    globs:
+      - "*"
+    role: docs
+  - name: .github
+    globs:
+      - .github/**
+    role: config
