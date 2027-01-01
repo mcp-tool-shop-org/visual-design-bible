@@ -8,3 +8,7 @@ boundaries:
     globs:
       - .github/**
     role: config
+  - name: .githooks
+    globs:
+      - .githooks/**
+    role: config
