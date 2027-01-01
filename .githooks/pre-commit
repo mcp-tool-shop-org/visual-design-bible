@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+if [ "$#" -eq 0 ]; then
+  exec git diff --cached --check
+fi
+# CI checks the proposed merge against the PR base, including Markdown.
+exec git diff --check "$1" HEAD

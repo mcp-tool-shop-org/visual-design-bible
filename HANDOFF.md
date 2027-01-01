@@ -1,5 +1,11 @@
 # Visual Design Bible — Handoff
 
+## Checking contributions
+
+Run `git config --local core.hooksPath .githooks` in a fresh clone to check staged lines for whitespace errors and conflict markers before committing. If you already use a hooks directory, call `.githooks/pre-commit` from your existing hook. Run `git diff --cached --check` to inspect the same changes manually.
+
+Atlas runs on every pull request to main, including template-only edits. The `atlas` job checks the proposed merge against the base commit before running the Atlas check.
+
 ## What Exists
 
 ### Template (`DESIGN_BIBLE_TEMPLATE.md`)
