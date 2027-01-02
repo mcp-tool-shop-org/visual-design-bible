@@ -2,14 +2,15 @@
   "authored": [
     ".githooks/",
     ".github/",
-    "root"
+    "root",
+    "scripts/"
   ],
   "breaks": [],
   "changes": {
     "fileCounts": {
-      "added": 3,
+      "added": 1,
       "assigned": 0,
-      "changed": 2,
+      "changed": 3,
       "moved": 0,
       "parts": 3,
       "removed": 0,
@@ -18,42 +19,51 @@
     "items": [
       {
         "kind": "door",
-        "sentence": "Atlas's pull request trigger no longer names `**/*.md`.",
+        "sentence": "Atlas's push trigger no longer names `**/*.md`.",
         "subjects": [
           ".github/workflows/atlas.yml"
         ]
       },
       {
         "kind": "door",
-        "sentence": "Atlas now also runs .githooks/pre-commit.",
+        "sentence": "Atlas now also runs scripts/check-specs.mjs.",
         "subjects": [
           ".github/workflows/atlas.yml",
-          ".githooks/pre-commit"
+          "scripts/check-specs.mjs"
         ]
       },
       {
-        "kind": "door",
-        "sentence": "OpenSSF Scorecard (.github/workflows/scorecard.yml) is a new door. It starts on a `branch_protection_rule` event; on a schedule (`23 10 * * 3`), Wednesday at 10:23 UTC; or by hand. It runs no file this map can see.",
+        "kind": "landing",
+        "sentence": "DESIGN_BIBLE_TEMPLATE.md is now read by scripts/check-specs.mjs.",
         "subjects": [
-          ".github/workflows/scorecard.yml"
+          "DESIGN_BIBLE_TEMPLATE.md",
+          "scripts/check-specs.mjs"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "HANDOFF.md is now read by scripts/check-specs.mjs.",
+        "subjects": [
+          "HANDOFF.md",
+          "scripts/check-specs.mjs"
         ]
       },
       {
         "kind": "part",
-        "sentence": ".githooks is a new part, drawn from `.githooks/**`.",
+        "sentence": "scripts is a new part, drawn from `scripts/**`.",
         "subjects": [
-          ".githooks"
+          "scripts"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "3 files added and 2 changed content, across 3 parts.",
+        "sentence": "1 file added and 3 changed content, across 3 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "9fa82b89684459bf77d0a1c4c50b1d926d3bc455",
-      "generatedAt": "2026-12-05T18:37:56.525Z"
+      "commit": "01e6bbab2a3fcfcfcb41e722431fc4091130e867",
+      "generatedAt": "2027-01-01T03:00:07.390Z"
     },
     "unchanged": false
   },
@@ -62,9 +72,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "01e6bbab2a3fcfcfcb41e722431fc4091130e867",
+  "commit": "4ba71b8ba39cd9fbed463cd5f4ff57b33a3093e9",
   "defaultBranch": "main",
-  "derived": "3 parts. Work enters through 2 doors; the busiest is Atlas, which reaches 1 part.",
+  "derived": "4 parts, mostly JavaScript (1 file). Work enters through 2 doors; the busiest is Atlas, which reaches 2 parts.",
   "doors": [
     {
       "checks": [],
@@ -92,16 +102,23 @@
           "boundary": ".githooks",
           "depth": 0,
           "files": 1
+        },
+        {
+          "boundary": "scripts",
+          "depth": 0,
+          "files": 1
         }
       ],
-      "runs": [],
-      "runsCount": 0,
+      "runs": [
+        "scripts/check-specs.mjs"
+      ],
+      "runsCount": 1,
       "runsMore": 0,
       "sends": [],
       "stages": [],
       "triggers": [
         "on a pull request to main",
-        "on a push to main except when only **/*.md changes",
+        "on a push to main",
         "or by hand"
       ]
     },
@@ -135,23 +152,25 @@
   "edges": [],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2027-01-01T03:00:07.390Z",
+  "generatedAt": "2027-01-02T04:18:53.951Z",
   "limits": [
+    "3 reads use paths built at run time and are not named here.",
     "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
   ],
   "mainDoor": ".github/workflows/atlas.yml",
   "partLabels": {
     ".githooks": ".githooks",
     ".github": ".github",
-    "root": "the repository root"
+    "root": "the repository root",
+    "scripts": "scripts"
   },
-  "parts": 3,
+  "parts": 4,
   "readers": [],
   "repo": "mcp-tool-shop-org/visual-design-bible",
   "sequences": [],
   "startDoor": ".github/workflows/atlas.yml",
   "startHere": [],
-  "startNote": "Atlas runs no code this map can follow, so there is no path of files to read in order.",
+  "startNote": "Atlas reaches .githooks (1 file) and scripts (1 file), but no file it runs leads on into code this map can follow, so there is no path of files to read in order.",
   "summary": null,
   "summaryFrom": null,
   "testFiles": 0,

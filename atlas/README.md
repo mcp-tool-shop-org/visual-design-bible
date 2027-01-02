@@ -1,27 +1,29 @@
 # visual-design-bible: how it works
 
-Mapped at 2027-01-01 from commit 01e6bba by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 4ba71b8 by Atlas 1.28.0.
 
 ## What this is
 
-3 parts. Work enters through 2 doors; the busiest is Atlas, which reaches 1 part.
+4 parts, mostly JavaScript (1 file). Work enters through 2 doors; the busiest is Atlas, which reaches 2 parts.
 
-## What changed since 2026-12-05 (9fa82b8)
+## What changed since 2027-01-01 (01e6bba)
 
-- Atlas's pull request trigger no longer names `**/*.md`.
-- Atlas now also runs .githooks/pre-commit.
-- OpenSSF Scorecard (.github/workflows/scorecard.yml) is a new door. It starts on a `branch_protection_rule` event; on a schedule (`23 10 * * 3`), Wednesday at 10:23 UTC; or by hand. It runs no file this map can see.
-- .githooks is a new part, drawn from `.githooks/**`.
-- 3 files added and 2 changed content, across 3 parts.
+- Atlas's push trigger no longer names `**/*.md`.
+- Atlas now also runs scripts/check-specs.mjs.
+- DESIGN_BIBLE_TEMPLATE.md is now read by scripts/check-specs.mjs.
+- HANDOFF.md is now read by scripts/check-specs.mjs.
+- scripts is a new part, drawn from `scripts/**`.
+- 1 file added and 3 changed content, across 3 parts.
 
 ## What comes in
 
-1. **Atlas.** On a pull request to main; on a push to main except when only **/*.md changes; or by hand. On a pull request, it runs .githooks/pre-commit.
+1. **Atlas.** On a pull request to main; on a push to main; or by hand. Runs scripts/check-specs.mjs. On a pull request, it also runs .githooks/pre-commit.
 2. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`23 10 * * 3`), Wednesday at 10:23 UTC; or by hand. Runs no file this map can see.
 
 ## What happens through Atlas
 
-1. On a pull request, it runs .githooks/pre-commit.
+1. The workflow runs scripts/check-specs.mjs in scripts.
+2. On a pull request, it also runs .githooks/pre-commit.
 
 ## Who reads the results
 
@@ -59,14 +61,15 @@ Nothing in this repository writes to a tracked place this map can see.
 
 ## Hand-authored
 
-People write .githooks/, .github/ and the repository root. Nothing in this repository writes to them.
+People write .githooks/, .github/, the repository root and scripts/. Nothing in this repository writes to them.
 
 ## Where to start
 
-Atlas runs no code this map can follow, so there is no path of files to read in order.
+Atlas reaches .githooks (1 file) and scripts (1 file), but no file it runs leads on into code this map can follow, so there is no path of files to read in order.
 
 ## What this map cannot see
 
+- 3 reads use paths built at run time and are not named here.
 - Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.

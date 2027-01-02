@@ -4,6 +4,10 @@ boundaries:
     globs:
       - "*"
     role: docs
+  - name: scripts
+    globs:
+      - scripts/**
+    role: config
   - name: .github
     globs:
       - .github/**

@@ -32,7 +32,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "eacf831b3de221695dc7cee298aae414f1e1062b89fc01790f0d821dc88e88cb",
+          "hash": "9f25e29cd7df5316763818d0fe3b1719e141ac0ba2b8a7f9007d95595c4837b6",
           "path": ".github/workflows/atlas.yml"
         },
         {
@@ -67,11 +67,11 @@
           "path": "CHANGELOG.md"
         },
         {
-          "hash": "c2797d880e4691f63e120589b4d72c6ccbbbb514118caba40cb74068cbb5e5a8",
+          "hash": "69b4d81f5f1dd158fc0e6210c263bf8cd2e8f74b36a70e3b3060733e7004b4ac",
           "path": "DESIGN_BIBLE_TEMPLATE.md"
         },
         {
-          "hash": "61bd18e56ece91e18c1c8332906724de94aed12be6f832661a42df762617b4b2",
+          "hash": "eb871b8f978b5d2a5364eafd9427563c2323485fb7fd450a6445eade44d5f6ba",
           "path": "HANDOFF.md"
         },
         {
@@ -96,6 +96,32 @@
       "role": "docs",
       "testedBy": 0,
       "unresolvedSites": 0
+    },
+    {
+      "dynamicReads": 3,
+      "dynamicSpawns": 0,
+      "dynamicSpawnsInTests": 0,
+      "dynamicWrites": 0,
+      "entryPoints": [],
+      "externals": 0,
+      "files": [
+        {
+          "entry": "fail",
+          "entryRule": 1,
+          "hash": "237ed4d50b97146c0afa3f12b15688143743d0ebda59d4ed7c835c74eb0305e7",
+          "path": "scripts/check-specs.mjs",
+          "sequences": []
+        }
+      ],
+      "globs": [
+        "scripts/**"
+      ],
+      "importConfidence": "full",
+      "name": "scripts",
+      "origin": "authored",
+      "role": "config",
+      "testedBy": 0,
+      "unresolvedSites": 0
     }
   ],
   "doors": [
@@ -109,6 +135,14 @@
             ".githooks/pre-commit"
           ],
           "step": "Check contributed lines for whitespace errors and conflict markers"
+        },
+        {
+          "dir": "",
+          "job": "atlas",
+          "programs": [
+            "node"
+          ],
+          "step": "Check Markdown and spec consistency"
         },
         {
           "dir": "",
@@ -164,6 +198,11 @@
           "boundary": ".githooks",
           "depth": 0,
           "files": 1
+        },
+        {
+          "boundary": "scripts",
+          "depth": 0,
+          "files": 1
         }
       ],
       "readers": [],
@@ -175,9 +214,14 @@
           "when": {
             "event": "pull_request"
           }
+        },
+        {
+          "job": "atlas",
+          "path": "scripts/check-specs.mjs",
+          "runKind": "executes"
         }
       ],
-      "runsCount": 1,
+      "runsCount": 2,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -190,6 +234,16 @@
         "releases": false
       },
       "stages": [],
+      "tests": [
+        {
+          "job": "atlas",
+          "ran": [
+            "scripts/check-specs.mjs"
+          ],
+          "runner": null,
+          "step": "Check Markdown and spec consistency"
+        }
+      ],
       "triggers": [
         {
           "branches": [
@@ -201,10 +255,7 @@
           "branches": [
             "main"
           ],
-          "event": "push",
-          "paths-ignore": [
-            "**/*.md"
-          ]
+          "event": "push"
         },
         {
           "event": "workflow_dispatch"
@@ -289,10 +340,33 @@
   "edges": [],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "01e6bbab2a3fcfcfcb41e722431fc4091130e867",
-    "tracked": 10
+    "commit": "4ba71b8ba39cd9fbed463cd5f4ff57b33a3093e9",
+    "tracked": 11
   },
-  "landings": [],
+  "landings": [
+    {
+      "readers": [
+        {
+          "by": "scripts/check-specs.mjs",
+          "call": "get",
+          "confidence": "ast"
+        }
+      ],
+      "target": "DESIGN_BIBLE_TEMPLATE.md",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "scripts/check-specs.mjs",
+          "call": "get",
+          "confidence": "ast"
+        }
+      ],
+      "target": "HANDOFF.md",
+      "writers": []
+    }
+  ],
   "overlaps": [],
   "packageFacts": 1,
   "submodules": [],

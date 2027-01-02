@@ -4,7 +4,7 @@
 
 Run `git config --local core.hooksPath .githooks` in a fresh clone to check staged lines for whitespace errors and conflict markers before committing. If you already use a hooks directory, call `.githooks/pre-commit` from your existing hook. Run `git diff --cached --check` to inspect the same changes manually.
 
-Atlas runs on every pull request to main, including template-only edits. The `atlas` job checks the proposed merge against the base commit before running the Atlas check.
+Atlas runs on every push and pull request to `main`, including Markdown-only edits. The `atlas` job checks staged/PR diff hygiene (`.githooks/pre-commit` on pull requests), runs Markdown and spec-consistency checks (`node scripts/check-specs.mjs`), and runs `atlas check`.
 
 ## What Exists
 
@@ -16,9 +16,10 @@ A reusable, game-agnostic template for building visual design bibles for multi-f
 - **Section 2: Faction Identity Cards** (repeat per faction) — cultural thesis, species anatomy, shape language, color system, material vocabulary, clothing construction, rank/status hierarchy, equipment design, architecture, prompt fragment library
 - **Section 3: Cross-Faction Design Rules** — layer cake system for mixed-faction characters, mercenary/neutral rules, mixed-species crew rules
 - **Section 4: Master Comparison Sheets** — silhouette lineup, color lineup, same-role-different-faction, rank progression strip, gameplay scale test
-- **Section 5: Validation Checklist** — 10-point gate for accepting/rejecting generated concepts
-- **Appendix A: Prompt Composition Formula** — style prefix + species + clothing (by rank) + pose + mood. No improvisation.
+- **Section 5: Validation Checklist** — 12-point gate for accepting/rejecting generated concepts
+- **Appendix A: Prompt Composition Formula** — 7-slot formula: style prefix + species + clothing (by rank) + equipment (optional) + pose + background/environment + mood. No improvisation.
 - **Appendix B: Generation Infrastructure Checklist** — pre-flight checks before any batch
+- **Appendix C: Downstream Contract Mapping** — field mapping from bible sections to `prompt-craft` (`contract.v1`) and `portrait-forge` (`EntityDescription` / gate) schemas
 
 ### First Implementation: Star Freight
 The template was filled in for Star Freight at `mcp-tool-shop-org/star-freight-ue5/VISUAL_BIBLE.md` (v0.1). Covers 5 civilizations (Terran Compact, Keth Communion, Veshan Principalities, Orryn Drift, Sable Reach) with full anatomy law for 3 alien species.
@@ -29,7 +30,7 @@ The template was filled in for Star Freight at `mcp-tool-shop-org/star-freight-u
 
 2. **The system catches what free-form prompts miss.** Earlier session generated 36+ concept images with improvised prompts — user rejected all as "people in Halloween costumes." Same characters regenerated with bible fragments passed visual coherence test.
 
-3. **The validation checklist works.** The 12-point gate (faction read, color compliance, shape compliance, species anatomy, material compliance, rank read, clothing system, equipment compliance, wear level, gameplay scale, same-game test) catches drift that pure aesthetic judgment misses.
+3. **The validation checklist works.** The 12-point gate (faction identity, color compliance, material & wear compliance, silhouette compliance, species compliance, clothing system compliance, rank compliance, equipment compliance, mood compliance, cross-faction rule, gameplay scale test, no style drift / same-game test) catches drift that pure aesthetic judgment misses.
 
 ## What's Missing / Next Steps
 
@@ -68,7 +69,7 @@ The template is designed to work for any multi-faction game. To use it for a new
 - **Anatomy before clothing.** Design the body plan first — clothing construction follows from anatomy constraints (4 arms = different harness, no legs = no pants, tail = split cape).
 - **Silhouette at gameplay scale is the real test.** Full-size concept art that looks great but is unreadable at 64px is a failed design.
 - **Compose, never improvise.** Every prompt element must trace to a bible entry. If the fragment doesn't exist, add it to the library — don't write a one-off.
-- **Background is irrelevant.** It gets removed in the sprite pipeline. The style lock is about what survives into the game: line quality, lighting, saturation, surface finish, proportional conventions.
+- **Background is isolated for sprites; `environment_fragment` is scene-only.** Character concept sheets destined for sprite extraction always use a plain isolated background in slot 6 (omitting `environment_fragment`) because the background is removed in the sprite pipeline. Reserve Section 2.X.9's `environment_fragment` for scene/location concepts or contextual key art. The style lock is about what survives into the game: line quality, lighting, saturation, surface finish, proportional conventions.
 
 ## Research Sources
 
