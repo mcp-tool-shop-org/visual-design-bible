@@ -274,7 +274,9 @@ equipment_fragment: |
   [e.g., "energy blade sheathed at hip, honor tokens on belt"]
 
 environment_fragment: |
-  [e.g., "standing in a stone-floored training yard with weapon racks on walls"]
+  [Optional — scene/location concepts and contextual key art ONLY; omit for isolated
+   character/sprite sheets, which use a plain cutout background in Appendix A.
+   e.g., "standing in a stone-floored training yard with weapon racks on walls"]
 
 mood_fragment: |
   [e.g., "stern martial bearing, disciplined posture, direct eye contact"]
@@ -336,18 +338,20 @@ All characters at actual gameplay resolution (e.g., 64x64px).
 
 ## SECTION 5: VALIDATION CHECKLIST
 
-Before accepting any generated concept art, verify:
+Before accepting any generated concept art, verify all 12 gate items:
 
 - [ ] **Faction identity:** Character reads as the correct civilization at a glance
-- [ ] **Color compliance:** Primary/secondary/neutral ratios match faction spec
-- [ ] **Material compliance:** Surface textures match faction material vocabulary
-- [ ] **Silhouette compliance:** Shape language matches faction spec (no cross-faction shapes)
-- [ ] **Rank compliance:** Status markers match the character's rank tier
-- [ ] **Species compliance:** Anatomy matches the species definition (limb count, proportions, features)
-- [ ] **Mood compliance:** Expression/posture matches faction tone
-- [ ] **Gameplay scale test:** Character is readable at target sprite resolution
-- [ ] **Cross-faction rule:** If mixed-faction, layer cake percentages are correct
-- [ ] **No style drift:** Matches the style prefix and IP-Adapter reference (same game feel)
+- [ ] **Color compliance:** Primary/secondary/neutral ratios match faction spec (no taboo or reserved gameplay colors)
+- [ ] **Material & wear compliance:** Surface textures and aging/wear level match faction material vocabulary
+- [ ] **Silhouette compliance:** Shape language matches faction spec (no forbidden or cross-faction shapes)
+- [ ] **Species compliance:** Anatomy matches the species definition (limb count, proportions, unique features)
+- [ ] **Clothing system compliance:** Layering, fit, and draping follow the faction's clothing construction rules
+- [ ] **Rank compliance:** Status markers and silhouette/material upgrades match the character's rank tier
+- [ ] **Equipment compliance:** Weapons, tools, and carry methods follow faction equipment design language
+- [ ] **Mood compliance:** Expression and posture match faction tone
+- [ ] **Cross-faction rule:** If mixed-faction, layer cake percentages and crew-marker rules are respected (mark N/A if single-faction)
+- [ ] **Gameplay scale test:** Character is readable at target sprite resolution (faction and role identifiable)
+- [ ] **No style drift (same-game test):** Matches the style prefix and IP-Adapter/LoRA reference (looks like the same game)
 
 Any failure triggers prompt adjustment and regeneration, not acceptance with caveats.
 
@@ -355,21 +359,21 @@ Any failure triggers prompt adjustment and regeneration, not acceptance with cav
 
 ## APPENDIX A: PROMPT COMPOSITION FORMULA
 
-Every generated image prompt follows this structure:
+Every generated image prompt follows this 7-slot structure:
 
 ```
-[STYLE PREFIX — never changes, from Section 0]
-[SPECIES FRAGMENT — from 2.X.9]
-[CLOTHING FRAGMENT — from 2.X.9, selected by rank]
-[EQUIPMENT FRAGMENT — from 2.X.9, if character is armed]
-[POSE — standard set: idle | armed | sitting | walking | combat]
-[BACKGROUND — always "isolated on plain white background" for concept art]
-[MOOD FRAGMENT — from 2.X.9]
+1. [STYLE PREFIX — never changes, from Section 0]
+2. [SPECIES FRAGMENT — from 2.X.9]
+3. [CLOTHING FRAGMENT — from 2.X.9, selected by rank]
+4. [EQUIPMENT FRAGMENT — from 2.X.9, optional if character is unarmed]
+5. [POSE — standard set: idle | armed | sitting | walking | combat]
+6. [BACKGROUND / ENVIRONMENT — "isolated on plain white background" for character/sprite concept art, OR environment_fragment from 2.X.9 for scene/location concepts]
+7. [MOOD FRAGMENT — from 2.X.9]
 ```
 
 Negative prompt: [fixed from Section 0, never changes]
 
-The composer CONCATENATES these fragments. It does not improvise. Every visual element traces back to a bible entry.
+The composer CONCATENATES these fragments. It does not improvise. Every visual element traces back to a bible entry. For character concept sheets destined for sprite extraction, slot 6 always uses the plain isolated background and omits `environment_fragment`.
 
 ---
 
@@ -385,3 +389,25 @@ Before generating any batch:
 - [ ] Style LoRA trained (optional but recommended for 95%+ consistency)
 - [ ] Pose templates created (ControlNet, optional)
 - [ ] One test character per faction generated and validated against checklist
+
+---
+
+## APPENDIX C: DOWNSTREAM CONTRACT MAPPING
+
+How visual design bible fields map into downstream `prompt-craft` (`prompt-craft/contract.v1`) and `portrait-forge` (`EntityDescription` / gate) schemas:
+
+| Bible Section / Field | `prompt-craft` (`contract.v1`) | `portrait-forge` (`EntityDescription` / Gate) | Notes |
+|---|---|---|---|
+| **Section 0:** `style_prefix`, `style_lora`, `checkpoint`, `generation_params` | Generator / workflow pin (outside contract atoms) | `STYLE_TOKEN` (`SlotValues.styleToken`) + pinned workflow graph | Fixed across all generations; never varies per character |
+| **Section 0:** `negative_prompt` | Synthesizer technical negatives (not `must_not`) | `FROZEN_NEGATIVE` (`BuiltPrompt.negative`) | Anti-constraints belong in `must_not`, not negative prompts |
+| **Section 0:** `ip_adapter_references` | `identity_ref` (`plate`, `method`, `weight`, `scope`) | `styleGate(imagePath, referencePlates)` | Conditioning plates and style-gate references |
+| **Section 1:** `anti_tone`, Global Color Reservations | `must_not[]` (`check_type: vqa \| palette`) | `contract.atoms[]` (`expected: 'no'`) | Enforced as pixel absence by the gate |
+| **Section 2:** Faction Card (`2.X`) | `Contract` (`level: "faction"`, `id`) | `EntityDescription.faction` | Character contracts inherit via `extends` (fail-closed) |
+| **Section 2.X.2:** Species Anatomy (`species_fragment`) | `must_have[]` (`check_type: siglip2 \| vqa`) | `species`, `bodyClass`, `face`, `hair` / `contract.atoms[]` (`expected: 'yes'`) | Core anatomical invariants |
+| **Section 2.X.3:** Shape Language (`primary_shape`, `forbidden_shapes`) | `must_have[]` + `must_not[]` (`check_type: vqa`) | `shapeTilt` (`rounded \| balanced \| angular \| jagged \| asymmetric \| broken`) | Forbidden shapes map to `must_not[]` |
+| **Section 2.X.4:** Color System (`primary`, `secondary`, `neutral`, `taboo`) | `must_have[]` (`check_type: palette`, `enum`) + `must_not[]` (taboo) | `palette` (`SlotValues.paletteAccent`) / `contract.atoms[]` | Deterministic palette check in `prompt-craft` |
+| **Section 2.X.5–2.X.7:** Materials, Clothing, Equipment (`clothing_fragment_by_rank`, `equipment_fragment`) | `must_have[]` (with `depends_on` & `spatial.kind: "region"`) | `garb` / `contract.atoms[]` (`expected: 'yes'`) | Rank & gear claims; dependent claims use `depends_on` |
+| **Section 2.X.8–2.X.9:** `environment_fragment` & `[BACKGROUND / ENVIRONMENT]` | Omitted for isolated sprites; scene-only `must_have[]` | `SlotValues.shot` (`plain pale background` for portraits) | Plain isolated background for sprites/portraits; `environment_fragment` for scene concepts |
+| **Section 2.X.9:** `mood_fragment` | `must_have[]` (`severity: optional \| required`, `check_type: vqa`) | `mood` (`SlotValues.mood`) / `Question.kind: 'mood'` | Expression and posture |
+| **Appendix A:** `[POSE]` + ControlNet pose | `Atom.spatial` (`kind: "pose"`, `ref`) | `major` -> `SlotValues.shot` (bust vs three-quarter) | Geometry lock for non-human limbs or posed concepts |
+| **Section 5:** 12-Point Validation Checklist | `pcraft gate` (`must_have` + `must_not` DAG) | `judge()` (`Question[]`, dual-lens agreement) + `styleGate()` | Gate rejects drift before canon bind |
